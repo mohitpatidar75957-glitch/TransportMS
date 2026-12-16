@@ -28,6 +28,22 @@ const SaasAdminLayout = () => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [expiringTenants, setExpiringTenants] = useState([]);
 
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  const storedUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('userData') || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const isSuperAdmin = isAuthenticated && String(storedUser.role || '').toUpperCase() === 'SUPER_ADMIN';
+
+  useEffect(() => {
+    if (!isSuperAdmin) {
+      navigate('/login', { replace: true });
+    }
+  }, [isSuperAdmin, navigate]);
+
   useEffect(() => {
     fetch('/api/v1/saas/tenants')
       .then((r) => (r.ok ? r.json() : []))
@@ -131,6 +147,10 @@ const SaasAdminLayout = () => {
     transition: 'all 0.15s ease',
     marginBottom: '4px',
   });
+
+  if (!isSuperAdmin) {
+    return null;
+  }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', width: '100%', maxWidth: '100vw', overflowX: 'hidden', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, sans-serif' }}>
