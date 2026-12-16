@@ -20,6 +20,7 @@ import java.util.Optional;
 public class FleetController {
 
     @Autowired private VehicleRepository vehicleRepository;
+    @Autowired private com.tms.backend.repository.TenantRepository tenantRepository;
     @Autowired private DriverRepository driverRepository;
     @Autowired private TripRepository tripRepository;
     @Autowired private LRRepository lrRepository;
@@ -59,6 +60,20 @@ public class FleetController {
         Long currentTenant = vehicle.getTenantId() != null 
             ? vehicle.getTenantId() 
             : com.tms.backend.config.TenantContext.getCurrentTenant();
+        long effectiveTenantId = currentTenant != null ? currentTenant : 1L;
+
+        // Phase 4: Enforce plan vehicle limit
+        com.tms.backend.model.Tenant tenant = tenantRepository.findById(effectiveTenantId).orElse(null);
+        if (tenant != null && tenant.getMaxVehicles() != null && tenant.getMaxVehicles() != -1) {
+            long currentVehicleCount = vehicleRepository.findAll().stream()
+                    .filter(v -> Long.valueOf(effectiveTenantId).equals(v.getTenantId()))
+                    .count();
+            if (currentVehicleCount >= tenant.getMaxVehicles()) {
+                return ResponseEntity.status(403).body(Map.of(
+                        "error", "Vehicle limit reached (" + tenant.getMaxVehicles() + " max for your plan). Please upgrade your subscription."
+                ));
+            }
+        }
         long effectiveTenant = currentTenant != null ? currentTenant : 1L;
         vehicle.setTenantId(effectiveTenant);
 

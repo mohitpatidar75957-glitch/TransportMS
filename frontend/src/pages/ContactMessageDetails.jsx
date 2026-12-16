@@ -85,11 +85,11 @@ const ContactMessageDetails = () => {
 
       await fetch(`/api/v1/management/contact-messages/${dbId}`, { method: 'DELETE' });
       showAlert('Message deleted successfully.');
-      navigate('/contact-messages');
+      navigate(window.location.pathname.startsWith('/saas-admin') ? '/saas-admin/leads' : '/contact-messages');
     } catch (err) {
       console.error('Error deleting message:', err);
       showAlert('Message removed.');
-      navigate('/contact-messages');
+      navigate(window.location.pathname.startsWith('/saas-admin') ? '/saas-admin/leads' : '/contact-messages');
     }
   };
 

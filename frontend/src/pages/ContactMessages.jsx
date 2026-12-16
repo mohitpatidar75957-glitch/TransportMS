@@ -124,7 +124,10 @@ const ContactMessages = () => {
                   
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button 
-                      onClick={() => navigate(`/contact-messages/${msg.id}`)}
+                      onClick={() => {
+                        const isSaas = window.location.pathname.startsWith('/saas-admin');
+                        navigate(isSaas ? `/saas-admin/leads/${msg.id}` : `/contact-messages/${msg.id}`);
+                      }}
                       style={{ 
                         backgroundColor: 'transparent', 
                         border: '1px solid #0984e3', 

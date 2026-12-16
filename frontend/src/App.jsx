@@ -6,6 +6,13 @@ import MainLayout from './layouts/MainLayout';
 
 // Route-based code splitting (Lazy Loading) for ultra-fast initial page loads
 const Login = lazy(() => import('./pages/Login'));
+const SaasAdminLayout = lazy(() => import('./layouts/SaasAdminLayout'));
+const SaasDashboard = lazy(() => import('./pages/SaasDashboard'));
+const SaasTenants = lazy(() => import('./pages/SaasTenants'));
+const SaasPlans = lazy(() => import('./pages/SaasPlans'));
+const SaasBilling = lazy(() => import('./pages/SaasBilling'));
+const SaasOnboard = lazy(() => import('./pages/SaasOnboard'));
+const SaasAccessControl = lazy(() => import('./pages/SaasAccessControl'));
 const LandingLayout = lazy(() => import('./landing/components/Layout'));
 const HomePage = lazy(() => import('./landing/pages/HomePage'));
 const ProductPage = lazy(() => import('./landing/pages/ProductPage'));
@@ -113,12 +120,28 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const SaasAdminRoute = ({ children }) => {
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  try {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    if (String(userData.role || '').toUpperCase() !== 'SUPER_ADMIN') {
+      return <Navigate to="/" replace />;
+    }
+  } catch {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
 function App() {
   useEffect(() => {
     // Default to clean enterprise Light mode everywhere
     const saved = localStorage.getItem('tms_theme_settings');
     let settings = saved ? JSON.parse(saved) : defaultTheme;
-    
+
     // If previous dark theme or dark sidebar was stored, upgrade to full light theme
     if (!saved || settings?.bgPrimary === '#0b0f17' || settings?.bgPrimary === '#121212' || settings?.sidebarBg === '#0f172a' || settings?.sidebarBg === '#0d131f') {
       settings = defaultTheme;
@@ -144,12 +167,30 @@ function App() {
               </Route>
 
               <Route path="/login" element={<Login />} />
+              <Route path="/saas-admin" element={
+                <SaasAdminRoute>
+                  <SaasAdminLayout />
+                </SaasAdminRoute>
+              }>
+                <Route index element={<SaasDashboard />} />
+                <Route path="tenants" element={<SaasTenants />} />
+                <Route path="subscriptions" element={<SaasTenants filterStatus="ACTIVE" />} />
+                <Route path="expired" element={<SaasTenants filterStatus="EXPIRED_OR_SUSPENDED" />} />
+                <Route path="billing" element={<SaasBilling />} />
+                <Route path="plans" element={<SaasPlans />} />
+                <Route path="leads" element={<ContactMessages />} />
+                <Route path="leads/:id" element={<ContactMessageDetails />} />
+                <Route path="onboard" element={<SaasOnboard />} />
+                <Route path="access" element={<SaasAccessControl />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="settings" element={<SystemSettings />} />
+              </Route>
               <Route path="/track/:sessionId" element={<DriverTrackingView />} />
               <Route path="/public-track/:trackingId" element={<PublicTracking />} />
               <Route path="/driver-mobile" element={<DriverPortal />} />
               <Route path="/api/docs" element={<ApiDocs />} />
               <Route path="/api-docs" element={<ApiDocs />} />
-              
+
               <Route path="/" element={
                 <ProtectedRoute>
                   <MainLayout />
@@ -162,20 +203,20 @@ function App() {
                 <Route path="vehicles/create" element={<AddVehicle />} />
                 <Route path="vehicles/:id" element={<VehicleDetails />} />
                 <Route path="vehicles/:id/edit" element={<EditVehicle />} />
-                
+
                 <Route path="drivers" element={<Drivers />} />
                 <Route path="drivers/create" element={<DriverForm />} />
                 <Route path="drivers/:id" element={<DriverDetails />} />
                 <Route path="drivers/:id/edit" element={<DriverForm />} />
                 <Route path="driver-portal" element={<DriverPortal />} />
-                
+
                 <Route path="trips" element={<Trips />} />
                 <Route path="trips/create" element={<TripForm />} />
                 <Route path="trips/:id" element={<TripDetails />} />
                 <Route path="trips/:id/edit" element={<TripForm />} />
                 <Route path="trips/:id/eway-bill" element={<EWayBillDetails />} />
                 <Route path="eway-bill/:id" element={<EWayBillDetails />} />
-                
+
                 <Route path="orders" element={<Orders />} />
 
                 <Route path="lr" element={<LRList />} />
@@ -184,7 +225,7 @@ function App() {
                 <Route path="lr/:id/edit" element={<LRForm />} />
 
                 <Route path="tracking" element={<LiveTracking />} />
-                
+
                 {/* Finance Module Routes */}
                 <Route path="billing" element={<Invoices />} />
                 <Route path="billing/create" element={<InvoiceForm />} />
@@ -197,7 +238,7 @@ function App() {
                 <Route path="loans/create" element={<LoanForm />} />
                 <Route path="cash-bank" element={<CashBank />} />
                 <Route path="cash-bank/create" element={<TransactionForm />} />
-                
+
                 {/* Resources Module Routes */}
                 <Route path="fuel" element={<FuelList />} />
                 <Route path="fuel/create" element={<FuelForm />} />
@@ -207,7 +248,7 @@ function App() {
                 <Route path="vendors/:id" element={<VendorDetails />} />
                 <Route path="inventory" element={<Inventory />} />
                 <Route path="inventory/create" element={<InventoryForm />} />
-                
+
                 {/* HR & Payroll Module Routes */}
                 <Route path="attendance" element={<Attendance />} />
                 <Route path="attendance/create" element={<AttendanceForm />} />
@@ -221,7 +262,7 @@ function App() {
                 <Route path="staff/create" element={<StaffForm />} />
                 <Route path="staff/:id" element={<StaffForm />} />
                 <Route path="staff/:id/edit" element={<StaffForm />} />
-                
+
                 <Route path="documents" element={<Documents />} />
                 <Route path="documents/create" element={<DocumentUpload />} />
                 <Route path="reports" element={<Reports />} />
@@ -229,13 +270,13 @@ function App() {
                 <Route path="reports/fuel" element={<FuelReport />} />
                 <Route path="reports/trips" element={<TripReport />} />
                 <Route path="reports/maintenance" element={<MaintenanceReport />} />
-                
+
                 <Route path="contact-messages" element={<ContactMessages />} />
                 <Route path="contact-messages/:id" element={<ContactMessageDetails />} />
                 <Route path="settings" element={<SystemSettings />} />
                 <Route path="notifications" element={<Notifications />} />
                 <Route path="audit-logs" element={<AuditLogs />} />
-                
+
                 {/* Specific features */}
                 <Route path="gst" element={<GST />} />
                 <Route path="whatsapp" element={<WhatsApp />} />
@@ -244,7 +285,7 @@ function App() {
                 <Route path="appearance" element={<Appearance />} />
                 <Route path="users" element={<UsersManagement />} />
                 <Route path="smart-insights" element={<SmartInsights />} />
-                
+
                 <Route path="*" element={
                   <div style={{ padding: '24px', color: 'var(--text-primary)' }}>
                     <h2>Page Under Construction</h2>

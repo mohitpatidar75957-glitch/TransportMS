@@ -26,8 +26,44 @@ public class UserController {
     @PostMapping
     public ResponseEntity<?> createUser(@RequestBody User user, @RequestHeader(value = "X-User-Role", required = false) String creatorRole, HttpServletRequest request) {
         String role = creatorRole != null ? creatorRole : "SUPER_ADMIN";
-        if ("MANAGER".equalsIgnoreCase(role) && ("SUPER_ADMIN".equalsIgnoreCase(user.getRole()) || "MANAGER".equalsIgnoreCase(user.getRole()))) {
-            return ResponseEntity.status(403).body(Map.of("message", "Access Denied: Managers cannot create Admin or Manager accounts. Only Super Admin can perform this action."));
+        Long currentTenantId = com.tms.backend.config.TenantContext.getCurrentTenant();
+
+        // Check authenticated user from SecurityContext if available
+        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            User authUser = userRepository.findFirstByEmail(auth.getName()).orElse(null);
+            if (authUser != null) {
+                role = authUser.getRole();
+                if (!"SUPER_ADMIN".equalsIgnoreCase(role)) {
+                    // Non-SUPER_ADMIN can only create users inside their own company
+                    user.setTenantId(authUser.getTenantId() != null ? authUser.getTenantId() : currentTenantId);
+                    if ("SUPER_ADMIN".equalsIgnoreCase(user.getRole())) {
+                        return ResponseEntity.status(403).body(Map.of("message", "Access Denied: Only SaaS Super Admin can create SUPER_ADMIN accounts."));
+                    }
+                } else if (user.getTenantId() == null) {
+                    user.setTenantId(currentTenantId != null ? currentTenantId : 1L);
+                }
+            }
+        } else if (user.getTenantId() == null) {
+            user.setTenantId(currentTenantId != null ? currentTenantId : 1L);
+        }
+
+        if ("MANAGER".equalsIgnoreCase(role) && ("SUPER_ADMIN".equalsIgnoreCase(user.getRole()) || "COMPANY_ADMIN".equalsIgnoreCase(user.getRole()) || "MANAGER".equalsIgnoreCase(user.getRole()))) {
+            return ResponseEntity.status(403).body(Map.of("message", "Access Denied: Managers cannot create Admin or Manager accounts. Only Admin can perform this action."));
+        }
+
+        // Phase 4: Enforce plan user limit
+        Long targetTenantId = user.getTenantId() != null ? user.getTenantId() : 1L;
+        com.tms.backend.model.Tenant tenant = tenantRepository.findById(targetTenantId).orElse(null);
+        if (tenant != null && tenant.getMaxUsers() != null && tenant.getMaxUsers() != -1) {
+            long currentUserCount = userService.getAllUsers().stream()
+                    .filter(u -> targetTenantId.equals(u.getTenantId()))
+                    .count();
+            if (currentUserCount >= tenant.getMaxUsers()) {
+                return ResponseEntity.status(403).body(Map.of(
+                        "message", "User limit reached (" + tenant.getMaxUsers() + " max for your plan). Please upgrade your subscription."
+                ));
+            }
         }
         try {
             User createdUser = userService.createUser(user, role);
@@ -42,6 +78,9 @@ public class UserController {
 
     @Autowired
     private com.tms.backend.repository.UserRepository userRepository;
+
+    @Autowired
+    private com.tms.backend.repository.TenantRepository tenantRepository;
 
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody Map<String, String> credentials) {
@@ -113,7 +152,14 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+        Long currentTenantId = com.tms.backend.config.TenantContext.getCurrentTenant();
+        List<User> users = userService.getAllUsers();
+        if (currentTenantId != null) {
+            users = users.stream()
+                    .filter(u -> currentTenantId.equals(u.getTenantId()))
+                    .toList();
+        }
+        return ResponseEntity.ok(users);
     }
 
     @GetMapping("/{id}")

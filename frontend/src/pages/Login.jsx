@@ -152,7 +152,9 @@ const Login = () => {
     localStorage.setItem('userData', JSON.stringify(userData));
     localStorage.setItem('activeCompanyId', String(user.tenantId || 1));
     switchRole(user.role, userData);
-    if (user.role === 'DRIVER' || user.role === 'DISPATCHER') {
+    if (user.email === 'saasadmin@codervu.com') {
+      navigate('/saas-admin');
+    } else if (user.role === 'DRIVER' || user.role === 'DISPATCHER') {
       navigate('/trips');
     } else if (user.role === 'CUSTOMER') {
       navigate('/');

@@ -28,6 +28,9 @@ public class AuthController {
     
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private com.tms.backend.repository.TenantRepository tenantRepository;
     
     @Autowired
     private JwtUtil jwtUtil;
@@ -59,6 +62,14 @@ public class AuthController {
         User user = userRepository.findFirstByEmail(email).orElse(null);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Email not registered. Please check your email."));
+        }
+
+        if (!"SUPER_ADMIN".equalsIgnoreCase(user.getRole()) && user.getTenantId() != null) {
+            var tenantOpt = tenantRepository.findById(user.getTenantId());
+            if (tenantOpt.isPresent() && "SUSPENDED".equalsIgnoreCase(tenantOpt.get().getStatus())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("message", "Your company account is suspended. Please contact SaaS Admin to activate."));
+            }
         }
 
         try {

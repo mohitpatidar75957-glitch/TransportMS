@@ -3,6 +3,7 @@ import { MdRocketLaunch } from 'react-icons/md';
 import { useAuth } from '../context/AuthContext';
 import { useModal } from '../context/ModalContext';
 import './Vehicles.css';
+import './SystemSettings.css';
 
 const Profile = () => {
   const { currentUser, switchRole, userRole, appBranding, updateAppBranding } = useAuth();
@@ -148,8 +149,8 @@ const Profile = () => {
         {/* Header Banner */}
         <div className="settings-header-banner">
           <div className="settings-header-left">
-            <h2 className="settings-main-heading">
-              User Profile
+            <h2 className="settings-main-heading" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <span>User Profile</span>
               <span className="settings-status-pill">{userRole?.label || 'SUPER ADMIN'}</span>
             </h2>
             <span className="settings-breadcrumb">
