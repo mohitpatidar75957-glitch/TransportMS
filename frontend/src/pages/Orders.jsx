@@ -159,22 +159,22 @@ const Orders = () => {
               <h2>Customer Orders</h2>
               <p>Manage incoming orders and booking requests from customers</p>
             </div>
-            <button className="primary-btn" onClick={() => setActiveView('create')}>
-              <MdAdd size={20} /> Create Order
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  placeholder="Search Order ID, Customer, Cargo..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  style={{ width: '240px' }}
+                />
+                <button className="search-btn"><MdSearch size={20} />Search</button>
+              </div>
+              <button className="primary-btn" onClick={() => setActiveView('create')}>
+                <MdAdd size={20} /> Create Order
+              </button>
+            </div>
           </div>
-
-      <div className="filter-section panel">
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px' }}>
-          <input
-            type="text"
-            placeholder="Search Order ID, Customer, Cargo..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <button className="search-btn"><MdSearch size={20} />Search</button>
-      </div>
 
       <div className="table-container panel">
         <table className="data-table orders-table">

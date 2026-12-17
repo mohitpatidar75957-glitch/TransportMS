@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MdEdit, MdDelete, MdPerson, MdAssignment } from 'react-icons/md';
 import './VehicleDetails.css'; // Reusing details layout styles
@@ -7,32 +7,66 @@ const DriverDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('Trip History');
-
-  const driver = {
+  const [driver, setDriver] = useState({
     id: id,
-    name: id === '1' ? 'Rakesh Dalai' : `TEST-DRV-${id}`,
-    mobile: '+91 9876543210',
-    license: 'DL-14-2015-1234567',
-    licenseExpiry: '31 Dec 2028',
-    aadhar: 'xxxx-xxxx-1234',
-    address: 'New Delhi, DL',
-    bloodGroup: 'O+',
-    assignedVehicle: 'UP-16-BD-9012',
+    name: 'Loading...',
+    mobile: 'N/A',
+    license: 'N/A',
+    licenseExpiry: 'N/A',
+    aadhar: 'N/A',
+    address: 'N/A',
+    bloodGroup: 'N/A',
+    assignedVehicle: 'None',
     status: 'Active',
-    joinDate: '01 Sep 2026',
-    salaryType: 'Monthly Fixed',
-    salaryAmount: '₹18,000'
-  };
+    joinDate: 'N/A',
+    salaryType: 'Monthly',
+    salaryAmount: '₹0'
+  });
+  const [trips, setTrips] = useState([]);
 
-  const trips = [
-    { id: 'TRP-1050', date: '25 Aug 2026', route: 'Delhi → Mumbai', vehicle: 'UP-16-BD-9012', status: 'Completed' },
-    { id: 'TRP-1062', date: '01 Sep 2026', route: 'Mumbai → Pune', vehicle: 'UP-16-BD-9012', status: 'Completed' }
-  ];
+  useEffect(() => {
+    const cleanId = String(id).replace(/^db-/i, '');
+    fetch(`/api/v1/fleet/drivers/${cleanId}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d) return;
+        setDriver({
+          id: d.id,
+          name: d.name || `Driver #${d.id}`,
+          mobile: d.phone || 'N/A',
+          license: d.licenseNumber || 'N/A',
+          licenseExpiry: d.licenseExpiry || 'N/A',
+          aadhar: d.aadharNumber || 'N/A',
+          address: d.address || 'N/A',
+          bloodGroup: d.bloodGroup || 'N/A',
+          assignedVehicle: d.assignedVehicle ? (d.assignedVehicle.registrationNumber || d.assignedVehicle.name || 'Assigned') : 'None',
+          status: d.status || 'Active',
+          joinDate: d.joinedDate || 'N/A',
+          salaryType: d.salaryType || 'Monthly',
+          salaryAmount: d.salaryAmount ? `₹${Number(d.salaryAmount).toLocaleString('en-IN')}` : '₹0'
+        });
+      })
+      .catch(() => {});
 
-  const salaries = [
-    { month: 'August 2026', basic: '₹18,000', tripBonus: '₹2,500', deductions: '₹500', netPay: '₹20,000', status: 'Paid' },
-    { month: 'July 2026', basic: '₹18,000', tripBonus: '₹1,200', deductions: '₹0', netPay: '₹19,200', status: 'Paid' }
-  ];
+    fetch('/api/v1/fleet/trips')
+      .then(r => (r.ok ? r.json() : []))
+      .then(list => {
+        if (!Array.isArray(list)) return;
+        const driverTrips = list
+          .filter(t => String(t.driver?.id || '') === cleanId)
+          .map(t => ({
+            id: t.tripNumber || `TRP-${t.id}`,
+            date: (t.startDate || t.dispatchDate || t.tripDate || t.date || t.createdAt) ? String(t.startDate || t.dispatchDate || t.tripDate || t.date || t.createdAt).slice(0, 10) : 'N/A',
+            route: t.route || `${t.startLocation || t.source || t.origin || '—'} → ${t.endLocation || t.destination || '—'}`,
+            vehicle: t.vehicle?.registrationNumber || 'N/A',
+            status: t.status || 'Scheduled'
+          }));
+        setTrips(driverTrips);
+      })
+      .catch(() => {});
+  }, [id]);
+
+  const salaries = [];
 
   return (
     <div className="vehicle-details-container">

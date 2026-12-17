@@ -178,25 +178,25 @@ const Inventory = () => {
           <h2>Inventory & Spares</h2>
           <p>Manage spare parts, lubricants, tyres, and stock levels</p>
         </div>
-        <button className="primary-btn" onClick={() => navigate('/inventory/create')}>
-          <MdAdd size={20} />
-          Add New Item
-        </button>
-      </div>
-
-      <div className="filter-section panel">
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px' }}>
-          <input 
-            type="text" 
-            placeholder="Search parts, SKUs, categories..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Search parts, SKUs, categories..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '250px' }}
+            />
+            <button className="search-btn">
+              <MdSearch size={20} />
+              Search
+            </button>
+          </div>
+          <button className="primary-btn" onClick={() => navigate('/inventory/create')}>
+            <MdAdd size={20} />
+            Add New Item
+          </button>
         </div>
-        <button className="search-btn">
-          <MdSearch size={20} />
-          Search
-        </button>
       </div>
 
       {/* Inventory Grid Layout */}

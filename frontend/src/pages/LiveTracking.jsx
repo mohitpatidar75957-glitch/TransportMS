@@ -150,8 +150,18 @@ const LiveTracking = () => {
       .then(res => res.json())
       .then(data => {
         // Collapse multiple tracking links for the exact same vehicle into one latest session
+        const myTenantId = (() => {
+          try { return JSON.parse(localStorage.getItem('userData') || '{}').tenantId; } catch { return null; }
+        })();
+        const allowedVehSet = new Set(
+          (dbVehicles || []).map(v => String(v.registrationNumber || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase()).filter(Boolean)
+        );
         const deduplicatedMap = new Map();
         (data || []).forEach(session => {
+          const normSessVeh = String(session.vehicleId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          if (myTenantId && Number(myTenantId) !== 1) {
+            if (!normSessVeh || !allowedVehSet.has(normSessVeh)) return;
+          }
           const vehKey = (session.vehicleId || '').trim().toUpperCase();
           if (!vehKey) {
             deduplicatedMap.set(session.sessionId, session);

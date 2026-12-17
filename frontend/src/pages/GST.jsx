@@ -91,6 +91,11 @@ const GST = () => {
 
   const fetchGstData = async () => {
     try {
+      const u = JSON.parse(localStorage.getItem('userData') || '{}');
+      if (u.tenantId && Number(u.tenantId) !== 1) {
+        setLoading(false);
+        return;
+      }
       const statsRes = await fetch('/api/gst/stats', { headers: getHeaders() });
       if (statsRes.ok) {
         const statsData = await statsRes.json();

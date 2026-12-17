@@ -490,8 +490,13 @@ public class FleetController {
             }
         }
 
-        if (trip.getTripNumber() == null || trip.getTripNumber().trim().isEmpty() || trip.getTripNumber().matches("TRP-\\d{5,}") || trip.getTripNumber().startsWith("TRP-DB-")) {
-            trip.setTripNumber(generateNextTripNumber());
+        if (trip.getTripNumber() == null || trip.getTripNumber().trim().isEmpty() || trip.getTripNumber().matches("TRP-\\d{5,}") || trip.getTripNumber().startsWith("TRP-DB-") || tripRepository.countByTripNumberNative(trip.getTripNumber()) > 0) {
+            String candidate = generateNextTripNumber();
+            while (tripRepository.countByTripNumberNative(candidate) > 0) {
+                long num = Long.parseLong(candidate.replace("TRP-", "").trim()) + 1;
+                candidate = String.format("TRP-%04d", num);
+            }
+            trip.setTripNumber(candidate);
         }
 
         if (trip.getTrackingLink() == null || trip.getTrackingLink().isEmpty()) {

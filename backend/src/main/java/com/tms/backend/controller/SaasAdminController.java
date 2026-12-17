@@ -124,7 +124,9 @@ public class SaasAdminController {
             tenant.setMaxVehicles(plan != null ? plan.getMaxVehicles() : 25);
             tenant.setMaxUsers(plan != null ? plan.getMaxUsers() : 10);
             tenant.setEnabledModules(plan != null ? plan.getEnabledModules() : "FLEET,TRIPS,TRACKING,DOCUMENTS,FINANCE");
-            tenant.setExpiryDate("TRIAL".equals(status) ? LocalDateTime.now().plusDays(14) : LocalDateTime.now().plusMonths(1));
+            String billingCycle = payload.get("billingCycle") != null ? String.valueOf(payload.get("billingCycle")).toUpperCase() : "MONTHLY";
+            tenant.setExpiryDate("TRIAL".equals(status) ? LocalDateTime.now().plusDays(14)
+                    : ("ANNUAL".equals(billingCycle) ? LocalDateTime.now().plusYears(1) : LocalDateTime.now().plusDays(30)));
             Tenant savedTenant = tenantRepository.save(tenant);
 
             // Create fresh COMPANY_ADMIN user locked to this new tenantId
@@ -134,6 +136,9 @@ public class SaasAdminController {
             ownerUser.setPassword(passwordEncoder.encode(ownerPassword));
             ownerUser.setRole("COMPANY_ADMIN");
             ownerUser.setTenantId(savedTenant.getId());
+            ownerUser.setCompanyName(companyName);
+            if (!ownerPhone.isEmpty()) ownerUser.setPhone(ownerPhone);
+            ownerUser.setJoinDate(java.time.LocalDate.now());
             userRepository.save(ownerUser);
 
             return ResponseEntity.ok(savedTenant);

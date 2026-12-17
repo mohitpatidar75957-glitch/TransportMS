@@ -324,73 +324,70 @@ const Vehicles = () => {
           <h2>Vehicle Management</h2>
           <p>Manage your fleet vehicles</p>
         </div>
-        <div className="header-actions" style={{display: 'flex', gap: '10px', alignItems: 'center'}}>
-          <input type="file" ref={fileInputRef} style={{display: 'none'}} accept=".xlsx, .xls, .csv" onChange={handleFileUpload} />
-          <input type="file" ref={zipInputRef} style={{display: 'none'}} accept=".zip" onChange={handleZipUpload} />
-          
-          <button className="secondary-btn" style={{backgroundColor: '#0984e3', color: 'white', border: 'none', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px'}} onClick={() => fileInputRef.current.click()}>
-            <MdAdd size={18} /> Bulk Upload XL
+        <div className="header-actions" style={{display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap'}}>
+          <div className="search-box" style={{display: 'flex', gap: '8px', alignItems: 'center'}}>
+            <input 
+              type="text" 
+              placeholder="Search vehicle number, name..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{width: '210px'}}
+            />
+          </div>
+          <select 
+            className="filter-select" 
+            value={selectedType} 
+            onChange={(e) => setSelectedType(e.target.value)}
+          >
+            <option>All Types</option>
+            <option>Truck</option>
+            <option>Tempo</option>
+            <option>Pickup</option>
+            <option>Bolero</option>
+            <option>Tata 1512</option>
+            <option>Trailer</option>
+            <option>Container</option>
+            <option>Mini Truck</option>
+            <option>Other</option>
+          </select>
+          <select 
+            className="filter-select" 
+            value={selectedStatus} 
+            onChange={(e) => setSelectedStatus(e.target.value)}
+          >
+            <option>All Status</option>
+            <option>Active</option>
+            <option>Inactive</option>
+            <option>In Maintenance</option>
+            <option>Under Maintenance</option>
+            <option>Off Duty</option>
+            <option>Sold</option>
+          </select>
+          <button className="search-btn" onClick={handleSearch} disabled={isSearching} style={{ minWidth: '115px', justifyContent: 'center' }}>
+            {isSearching ? <span style={{ width: '20px', height: '20px', display: 'inline-block', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></span> : <MdSearch size={20} />}
+            {isSearching ? 'Searching...' : 'Search'}
           </button>
-          
-          <button className="secondary-btn" style={{backgroundColor: '#6c5ce7', color: 'white', border: 'none', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px'}} onClick={() => zipInputRef.current.click()}>
-            <MdAdd size={18} /> Upload ZIP
-          </button>
-
-          <button className="primary-btn" onClick={() => navigate('/vehicles/create')}>
-            <MdAdd size={20} />
-            Add Vehicle
+          <button className="reset-btn" onClick={handleReset}>
+            Reset
           </button>
         </div>
       </div>
 
-      <div className="filter-section panel">
-        <div className="search-box">
-          <input 
-            type="text" 
-            placeholder="Search vehicle number, name..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
+      <div className="filter-section panel" style={{display: 'flex', justifyContent: 'flex-end', gap: '10px', alignItems: 'center', flexWrap: 'wrap'}}>
+        <input type="file" ref={fileInputRef} style={{display: 'none'}} accept=".xlsx, .xls, .csv" onChange={handleFileUpload} />
+        <input type="file" ref={zipInputRef} style={{display: 'none'}} accept=".zip" onChange={handleZipUpload} />
         
-        <select 
-          className="filter-select" 
-          value={selectedType} 
-          onChange={(e) => setSelectedType(e.target.value)}
-        >
-          <option>All Types</option>
-          <option>Truck</option>
-          <option>Tempo</option>
-          <option>Pickup</option>
-          <option>Bolero</option>
-          <option>Tata 1512</option>
-          <option>Trailer</option>
-          <option>Container</option>
-          <option>Mini Truck</option>
-          <option>Other</option>
-        </select>
-        
-        <select 
-          className="filter-select" 
-          value={selectedStatus} 
-          onChange={(e) => setSelectedStatus(e.target.value)}
-        >
-          <option>All Status</option>
-          <option>Active</option>
-          <option>Inactive</option>
-          <option>In Maintenance</option>
-          <option>Under Maintenance</option>
-          <option>Off Duty</option>
-          <option>Sold</option>
-        </select>
-
-        <button className="search-btn" onClick={handleSearch} disabled={isSearching}>
-          {isSearching ? <span style={{ width: '20px', height: '20px', display: 'inline-block', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></span> : <MdSearch size={20} />}
-          {isSearching ? 'Searching...' : 'Search'}
+        <button className="secondary-btn" style={{backgroundColor: '#0984e3', color: 'white', border: 'none', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px'}} onClick={() => fileInputRef.current.click()}>
+          <MdAdd size={18} /> Bulk Upload XL
         </button>
         
-        <button className="reset-btn" onClick={handleReset}>
-          Reset
+        <button className="secondary-btn" style={{backgroundColor: '#6c5ce7', color: 'white', border: 'none', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '6px'}} onClick={() => zipInputRef.current.click()}>
+          <MdAdd size={18} /> Upload ZIP
+        </button>
+
+        <button className="primary-btn" onClick={() => navigate('/vehicles/create')}>
+          <MdAdd size={20} />
+          Add Vehicle
         </button>
       </div>
 

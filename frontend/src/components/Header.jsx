@@ -8,7 +8,7 @@ import SmartCommandBar from './SmartCommandBar';
 const Header = ({ toggleSidebar }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { userRole, roleKey, switchRole, ROLES } = useAuth();
+  const { userRole, currentUser, roleKey, switchRole, ROLES } = useAuth();
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isRoleMenuOpen, setIsRoleMenuOpen] = useState(false);
@@ -453,10 +453,10 @@ const Header = ({ toggleSidebar }) => {
         <div className="user-profile-container" ref={dropdownRef}>
           <div className="user-profile" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
             <div className="avatar" style={{ background: userRole.badgeColor, color: 'white', fontWeight: 600, fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ marginTop: '2px' }}>{userRole.initial}</div>
+              <div style={{ marginTop: '2px' }}>{(currentUser?.name || userRole.name || 'U').charAt(0).toUpperCase()}</div>
             </div>
             <div className="user-info">
-              <span className="user-name">{userRole.name}</span>
+              <span className="user-name">{currentUser?.name || userRole.name}</span>
               <span className="user-role" style={{ color: userRole.badgeColor, fontWeight: 600 }}>{userRole.label}</span>
             </div>
             <MdArrowDropDown className="dropdown-icon" />
@@ -465,8 +465,8 @@ const Header = ({ toggleSidebar }) => {
           {isDropdownOpen && (
             <div className="profile-dropdown">
               <div className="dropdown-header">
-                <div className="dropdown-name">{userRole.name}</div>
-                <div className="dropdown-email">{userRole.email}</div>
+                <div className="dropdown-name">{currentUser?.name || userRole.name}</div>
+                <div className="dropdown-email">{currentUser?.email || userRole.email}</div>
               </div>
               <div className="dropdown-divider"></div>
               <Link to="/profile" className="dropdown-item" onClick={() => setIsDropdownOpen(false)}>

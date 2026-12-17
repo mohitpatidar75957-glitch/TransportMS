@@ -10,4 +10,5 @@ import java.util.List;
 public interface GstInvoiceRepository extends JpaRepository<GstInvoice, Long> {
     List<GstInvoice> findByType(String type);
     List<GstInvoice> findByStatus(String status);
+    List<GstInvoice> findByTenantId(Long tenantId);
 }

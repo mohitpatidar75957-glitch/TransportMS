@@ -14,17 +14,47 @@ const SystemSettings = () => {
   const [activeTab, setActiveTab] = useState('general');
   const [settingsErrors, setSettingsErrors] = useState({});
 
+  const isDefaultTenant = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('userData') || '{}');
+      return !u.tenantId || Number(u.tenantId) === 1;
+    } catch { return true; }
+  })();
+
   const [settings, setSettings] = useState({
-    companyName: 'R.K. TRADERS & LOGISTICS',
-    contactEmail: 'admin@rktraders.com',
-    phoneNumber: '+91 98765 43210',
-    gstNumber: '23AADCR1234F1Z5',
-    companyAddress: 'Transport Nagar, Indore, MP - 452001',
+    companyName: isDefaultTenant ? 'R.K. TRADERS & LOGISTICS' : '',
+    contactEmail: isDefaultTenant ? 'admin@rktraders.com' : '',
+    phoneNumber: isDefaultTenant ? '+91 98765 43210' : '',
+    gstNumber: isDefaultTenant ? '23AADCR1234F1Z5' : '',
+    companyAddress: isDefaultTenant ? 'Transport Nagar, Indore, MP - 452001' : '',
     currencySymbol: '₹',
     defaultTaxPercent: '5',
     tripPrefix: 'TRP-',
     invoicePrefix: 'INV-'
   });
+
+  useEffect(() => {
+    if (isDefaultTenant) return;
+    try {
+      const u = JSON.parse(localStorage.getItem('userData') || '{}');
+      if (!u.tenantId) return;
+      fetch('/api/v1/saas/tenants')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list) => {
+          if (!Array.isArray(list)) return;
+          const t = list.find((x) => Number(x.id) === Number(u.tenantId));
+          if (t) {
+            setSettings((prev) => ({
+              ...prev,
+              companyName: prev.companyName || t.companyName || '',
+              contactEmail: prev.contactEmail || t.ownerEmail || '',
+              phoneNumber: prev.phoneNumber || t.ownerPhone || '',
+            }));
+          }
+        })
+        .catch(() => {});
+    } catch { /* ignore */ }
+  }, [isDefaultTenant]);
 
   const [healthData, setHealthData] = useState(null);
   const [webhooks, setWebhooks] = useState([]);
@@ -872,7 +902,7 @@ const SystemSettings = () => {
                   Generate Enterprise API Key (Badi Companies / ERP)
                 </h4>
                 
-                <form onSubmit={handleGenerateApiKey} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', background: 'var(--bg-surface)', padding: '18px', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '18px' }}>
+                <form onSubmit={handleGenerateApiKey} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', background: 'var(--bg-surface)', padding: '18px', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '18px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '5px' }}>Integration Name</label>
                     <input 
@@ -895,7 +925,7 @@ const SystemSettings = () => {
                       required
                     />
                   </div>
-                  <div>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '5px' }}>Access Scopes</label>
                     <select 
                       value={newKeyData.scopes}
@@ -1164,7 +1194,7 @@ const SystemSettings = () => {
               )}
 
               <form onSubmit={handleSaveGovtConfig}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px', marginBottom: '24px' }}>
                   
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', fontWeight: 500, marginBottom: '6px' }}>

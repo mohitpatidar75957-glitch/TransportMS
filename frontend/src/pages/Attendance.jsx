@@ -63,7 +63,10 @@ const Attendance = () => {
       setAllStaffData(staffData);
       setAllAttendanceData(attendanceData);
 
-      const managersData = usersData.filter(u => u && (u.role === 'MANAGER' || u.role === 'SUPER_ADMIN'));
+      const myTenantId = (() => {
+        try { return JSON.parse(localStorage.getItem('userData') || '{}').tenantId; } catch { return null; }
+      })();
+      const managersData = usersData.filter(u => u && (u.role === 'MANAGER' || u.role === 'SUPER_ADMIN' || u.role === 'COMPANY_ADMIN') && (!myTenantId || Number(u.tenantId) === Number(myTenantId)));
       setAllManagersData(managersData);
 
       const dayAttendance = attendanceData.filter(a => a && a.date === selectedDate);

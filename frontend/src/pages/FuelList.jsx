@@ -86,10 +86,25 @@ const FuelList = () => {
           <h2>Fuel Management</h2>
           <p>Track all vehicle fuel logs and pump payments</p>
         </div>
-        <button className="primary-btn" onClick={() => navigate('/fuel/create')}>
-          <MdAdd size={20} />
-          Record Fuel
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Search by Vehicle, Driver, Pump..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '250px' }}
+            />
+            <button className="search-btn">
+              <MdSearch size={20} />
+              Search
+            </button>
+          </div>
+          <button className="primary-btn" onClick={() => navigate('/fuel/create')}>
+            <MdAdd size={20} />
+            Record Fuel
+          </button>
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '24px', marginBottom: '24px' }}>
@@ -103,20 +118,7 @@ const FuelList = () => {
         </div>
       </div>
 
-      <div className="filter-section panel">
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px' }}>
-          <input 
-            type="text" 
-            placeholder="Search by Vehicle, Driver, Pump..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <button className="search-btn">
-          <MdSearch size={20} />
-          Search
-        </button>
-      </div>
+
 
       <div className="table-container panel">
         <table className="data-table">

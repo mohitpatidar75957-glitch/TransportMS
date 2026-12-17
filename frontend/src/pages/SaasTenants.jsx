@@ -247,7 +247,7 @@ const SaasTenants = ({ filterStatus = null }) => {
                         {plan ? plan.name.toUpperCase() : 'CUSTOM'}
                       </div>
                       <div style={{ color: '#64748b', fontSize: '12px' }}>
-                        {plan && plan.monthlyPrice > 0 ? `₹${Number(plan.monthlyPrice).toLocaleString('en-IN')}/mo` : 'Custom'}
+                        {plan && plan.monthlyPrice > 0 ? `₹${Number(plan.monthlyPrice).toLocaleString('en-IN')}/month` : 'Custom'}
                       </div>
                     </td>
                     <td style={{ padding: '14px 12px', color: '#334155', fontWeight: 500 }}>
@@ -387,23 +387,35 @@ const SaasTenants = ({ filterStatus = null }) => {
                 required
                 style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
               />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px' }}>
                 <select
                   value={formData.planId}
                   onChange={(e) => setFormData({ ...formData, planId: e.target.value })}
-                  style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+                  style={{ width: '100%', minWidth: 0, padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                 >
                   {plans.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name} (₹{p.monthlyPrice}/mo)</option>
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.monthlyPrice > 0 ? `₹${Number(p.monthlyPrice).toLocaleString('en-IN')}/month • ₹${Number(p.annualPrice || p.monthlyPrice).toLocaleString('en-IN')}/mo Annual` : 'Custom'})
+                    </option>
                   ))}
                 </select>
                 <select
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+                  value={formData.status === 'ACTIVE' ? (formData.billingCycle === 'ANNUAL' ? 'ACTIVE_ANNUAL' : 'ACTIVE_MONTHLY') : 'TRIAL'}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === 'ACTIVE_ANNUAL') {
+                      setFormData({ ...formData, status: 'ACTIVE', billingCycle: 'ANNUAL' });
+                    } else if (v === 'ACTIVE_MONTHLY') {
+                      setFormData({ ...formData, status: 'ACTIVE', billingCycle: 'MONTHLY' });
+                    } else {
+                      setFormData({ ...formData, status: 'TRIAL', billingCycle: 'MONTHLY' });
+                    }
+                  }}
+                  style={{ width: '100%', minWidth: 0, padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
                 >
                   <option value="TRIAL">14-Day Trial</option>
-                  <option value="ACTIVE">Active (Paid)</option>
+                  <option value="ACTIVE_MONTHLY">Active (Monthly - 30 Days)</option>
+                  <option value="ACTIVE_ANNUAL">Active (Annual - 1 Year)</option>
                 </select>
               </div>
               <button
@@ -492,7 +504,7 @@ const SaasTenants = ({ filterStatus = null }) => {
                   ))}
                 </select>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px' }}>
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: 600, color: '#475569', display: 'block', marginBottom: '4px' }}>Max Vehicles</label>
                   <input

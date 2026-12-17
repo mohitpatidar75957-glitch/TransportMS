@@ -12,6 +12,8 @@ public class GstInvoice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long tenantId;
+
     @Column(unique = true, nullable = false)
     private String invoiceNumber;
 

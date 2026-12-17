@@ -22,10 +22,17 @@ const CashBank = () => {
     fetchTransactions();
   }, []);
 
-  const dummyTxns = [
+  const isDefaultTenant = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('userData') || '{}');
+      return !u.tenantId || Number(u.tenantId) === 1;
+    } catch { return true; }
+  })();
+
+  const dummyTxns = isDefaultTenant ? [
     { id: 'T-1', date: '02 Sep 2026', account: 'HDFC Current A/C', particulars: 'Payment from Reliance Ind.', type: 'Credit', amount: 22000, balance: 545200 },
     { id: 'T-2', date: '01 Sep 2026', account: 'Cash Account', particulars: 'Driver Advance - TRP-1065', type: 'Debit', amount: 5000, balance: 42500 }
-  ];
+  ] : [];
 
   const allTxns = [
     ...dbTransactions.map(t => ({
@@ -56,11 +63,11 @@ const CashBank = () => {
       <div style={{ display: 'flex', gap: '24px', marginBottom: '24px' }}>
         <div className="panel" style={{ flex: 1, padding: '24px', borderLeft: '4px solid #3498db' }}>
           <h3 style={{ margin: '0 0 8px 0', fontSize: '14px', color: 'var(--text-secondary)' }}>Total Bank Balance</h3>
-          <p style={{ margin: 0, fontSize: '24px', fontWeight: 'bold' }}>₹ 5,45,200</p>
+          <p style={{ margin: 0, fontSize: '24px', fontWeight: 'bold' }}>{isDefaultTenant ? '₹ 5,45,200' : '₹ 0'}</p>
         </div>
         <div className="panel" style={{ flex: 1, padding: '24px', borderLeft: '4px solid #fbc531' }}>
           <h3 style={{ margin: '0 0 8px 0', fontSize: '14px', color: 'var(--text-secondary)' }}>Cash in Hand</h3>
-          <p style={{ margin: 0, fontSize: '24px', fontWeight: 'bold' }}>₹ 42,500</p>
+          <p style={{ margin: 0, fontSize: '24px', fontWeight: 'bold' }}>{isDefaultTenant ? '₹ 42,500' : '₹ 0'}</p>
         </div>
       </div>
 

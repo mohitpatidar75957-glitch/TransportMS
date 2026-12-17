@@ -22,10 +22,17 @@ const Loans = () => {
     fetchLoans();
   }, []);
 
-  const dummyLoans = [
+  const isDefaultTenant = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('userData') || '{}');
+      return !u.tenantId || Number(u.tenantId) === 1;
+    } catch { return true; }
+  })();
+
+  const dummyLoans = isDefaultTenant ? [
     { id: 'L-1', vehicle: 'UP-16-BD-9012', account: 'LN98765432', bank: 'HDFC Bank', amount: 800000, emi: 25000, date: '10 Sep 2026', status: 'Active' },
     { id: 'L-2', vehicle: 'GJ-05-MM-1111', account: 'LN12345678', bank: 'Cholamandalam', amount: 1200000, emi: 32000, date: '15 Sep 2026', status: 'Active' }
-  ];
+  ] : [];
 
   const allLoans = [
     ...dbLoans.map(loan => ({

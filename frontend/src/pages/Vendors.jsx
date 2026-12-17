@@ -84,10 +84,25 @@ const Vendors = () => {
           <h2>Vendor Management</h2>
           <p>Manage transport, fuel, maintenance, and other vendors</p>
         </div>
-        <button className="primary-btn" onClick={() => navigate('/vendors/create')}>
-          <MdAdd size={20} />
-          Add Vendor
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Search by Name, City..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '240px' }}
+            />
+            <button className="search-btn">
+              <MdSearch size={20} />
+              Search
+            </button>
+          </div>
+          <button className="primary-btn" onClick={() => navigate('/vendors/create')}>
+            <MdAdd size={20} />
+            Add Vendor
+          </button>
+        </div>
       </div>
 
       <div className="filter-section panel">
@@ -133,19 +148,6 @@ const Vendors = () => {
               </button>
             );
           })}
-        </div>
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px', display: 'flex', gap: '10px' }}>
-          <input 
-            type="text" 
-            placeholder="Search by Name, City..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ flex: 1 }}
-          />
-          <button className="search-btn">
-            <MdSearch size={20} />
-            Search
-          </button>
         </div>
       </div>
 

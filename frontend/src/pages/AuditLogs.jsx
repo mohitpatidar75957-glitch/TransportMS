@@ -191,61 +191,6 @@ const AuditLogs = () => {
         </button>
       </div>
 
-      {/* Metrics Row */}
-      <div className="audit-metrics-grid">
-        <div 
-          className={`audit-metric-card ${actionFilter === 'ALL' && entityFilter === 'ALL' ? 'active' : ''}`}
-          onClick={() => { setActionFilter('ALL'); setEntityFilter('ALL'); }}
-        >
-          <div className="metric-icon-bubble" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' }}>
-            <MdHistory />
-          </div>
-          <div className="metric-info">
-            <div className="metric-num">{logs.length}</div>
-            <div className="metric-label">Total Activities</div>
-          </div>
-        </div>
-
-        <div 
-          className={`audit-metric-card ${actionFilter === 'CREATED' ? 'active' : ''}`}
-          onClick={() => setActionFilter(actionFilter === 'CREATED' ? 'ALL' : 'CREATED')}
-        >
-          <div className="metric-icon-bubble" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399' }}>
-            <MdAddCircleOutline />
-          </div>
-          <div className="metric-info">
-            <div className="metric-num">{createdCount}</div>
-            <div className="metric-label">Created Items</div>
-          </div>
-        </div>
-
-        <div 
-          className={`audit-metric-card ${actionFilter === 'EDITED' ? 'active' : ''}`}
-          onClick={() => setActionFilter(actionFilter === 'EDITED' ? 'ALL' : 'EDITED')}
-        >
-          <div className="metric-icon-bubble" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24' }}>
-            <MdEditNote />
-          </div>
-          <div className="metric-info">
-            <div className="metric-num">{editedCount}</div>
-            <div className="metric-label">Modifications</div>
-          </div>
-        </div>
-
-        <div 
-          className={`audit-metric-card ${actionFilter === 'DELETED' ? 'active' : ''}`}
-          onClick={() => setActionFilter(actionFilter === 'DELETED' ? 'ALL' : 'DELETED')}
-        >
-          <div className="metric-icon-bubble" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#f87171' }}>
-            <MdDeleteOutline />
-          </div>
-          <div className="metric-info">
-            <div className="metric-num">{deletedCount}</div>
-            <div className="metric-label">Deleted Items</div>
-          </div>
-        </div>
-      </div>
-
       {/* Filter and Search Bar */}
       <div className="audit-toolbar">
         <div className="audit-search-input-wrap">
@@ -301,6 +246,61 @@ const AuditLogs = () => {
               <span>Reset Filters</span>
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Metrics Row */}
+      <div className="audit-metrics-grid">
+        <div 
+          className={`audit-metric-card ${actionFilter === 'ALL' && entityFilter === 'ALL' ? 'active' : ''}`}
+          onClick={() => { setActionFilter('ALL'); setEntityFilter('ALL'); }}
+        >
+          <div className="metric-icon-bubble" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' }}>
+            <MdHistory />
+          </div>
+          <div className="metric-info">
+            <div className="metric-num">{logs.length}</div>
+            <div className="metric-label">Total Activities</div>
+          </div>
+        </div>
+
+        <div 
+          className={`audit-metric-card ${actionFilter === 'CREATED' ? 'active' : ''}`}
+          onClick={() => setActionFilter(actionFilter === 'CREATED' ? 'ALL' : 'CREATED')}
+        >
+          <div className="metric-icon-bubble" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399' }}>
+            <MdAddCircleOutline />
+          </div>
+          <div className="metric-info">
+            <div className="metric-num">{createdCount}</div>
+            <div className="metric-label">Created Items</div>
+          </div>
+        </div>
+
+        <div 
+          className={`audit-metric-card ${actionFilter === 'EDITED' ? 'active' : ''}`}
+          onClick={() => setActionFilter(actionFilter === 'EDITED' ? 'ALL' : 'EDITED')}
+        >
+          <div className="metric-icon-bubble" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24' }}>
+            <MdEditNote />
+          </div>
+          <div className="metric-info">
+            <div className="metric-num">{editedCount}</div>
+            <div className="metric-label">Modifications</div>
+          </div>
+        </div>
+
+        <div 
+          className={`audit-metric-card ${actionFilter === 'DELETED' ? 'active' : ''}`}
+          onClick={() => setActionFilter(actionFilter === 'DELETED' ? 'ALL' : 'DELETED')}
+        >
+          <div className="metric-icon-bubble" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#f87171' }}>
+            <MdDeleteOutline />
+          </div>
+          <div className="metric-info">
+            <div className="metric-num">{deletedCount}</div>
+            <div className="metric-label">Deleted Items</div>
+          </div>
         </div>
       </div>
 

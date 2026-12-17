@@ -1317,8 +1317,9 @@ const NewTrip = () => {
       });
       
       if (response.ok) {
+        const createdData = await response.json().catch(() => null);
         localStorage.removeItem('tms_new_trip_draft'); // Clear draft on successful creation
-        setCreatedTripNum(tripNumber);
+        setCreatedTripNum(createdData?.tripNumber || payload.tripNumber || 'TRP-NEW');
         setTripCreated(true);
       } else {
         const errData = await response.json().catch(() => null);
@@ -1331,6 +1332,37 @@ const NewTrip = () => {
       setIsSubmitting(false);
     }
   };
+
+  const totalFreight = parseFloat(manualFreightRate) || 0;
+  const currentFuelPrice = parseFloat(fuelPrice) || 0;
+  const currentMileage = parseFloat(mileage) || 0;
+  const directExpenses = (parseFloat(driverExpense) || 0) + (parseFloat(foodExpense) || 0) + (parseFloat(parkingExpense) || 0) + (parseFloat(otherExpense) || 0);
+
+  // Additional Charges & Taxes (Hamali, Bilty, GST)
+  const numBilty = parseFloat(biltyCharge) || 0;
+  const numHamali = parseFloat(loadingCharge) || 0;
+  const numGstPct = parseFloat(gstPercent) || 0;
+  const gstAmount = totalFreight > 0 ? (totalFreight * numGstPct) / 100 : 0;
+
+  const effectiveDistance = (routes && selectedRouteType 
+    ? routes.find(r => r.type === selectedRouteType)?.distance 
+    : (routes?.[0]?.distance || deliveryEstimate?.distanceKm || liveDistanceKm || 0));
+
+  const estFuelLiters = (effectiveDistance > 0 && currentMileage > 0) ? (effectiveDistance / currentMileage) : 0;
+  const estFuelCost = estFuelLiters * currentFuelPrice;
+  const estToll = effectiveDistance > 0 ? Math.max(120, Math.floor(effectiveDistance / 100) * 120) : 0;
+  
+  // Total Trip Operational Cost (Fuel + Toll + Driver/Food/Parking/Other + Hamali + Bilty)
+  const totalTripCost = Math.round(estFuelCost + estToll + directExpenses + numHamali + numBilty);
+  
+  // All-over Kat-peet Net In-hand Profit (Freight - Total Cost - GST)
+  const netTripProfit = totalFreight > 0 ? Math.round(totalFreight - totalTripCost - gstAmount) : 0;
+  const profitMarginPercent = totalFreight > 0 ? ((netTripProfit / totalFreight) * 100).toFixed(1) : '0.0';
+
+  const earningPerKm = effectiveDistance > 0 ? (totalFreight / effectiveDistance).toFixed(2) : '0.00';
+  const costPerKm = effectiveDistance > 0 ? (totalTripCost / effectiveDistance).toFixed(2) : '0.00';
+  const fuelCostPerKm = currentMileage > 0 ? (currentFuelPrice / currentMileage).toFixed(2) : '0.00';
+  const profitPerKm = effectiveDistance > 0 ? (netTripProfit / effectiveDistance).toFixed(2) : '0.00';
 
   if (tripCreated) {
     return (
@@ -1380,37 +1412,6 @@ const NewTrip = () => {
   }
 
   // Live Per-Kilometer & Profitability Calculations
-  const effectiveDistance = (routes && selectedRouteType 
-    ? routes.find(r => r.type === selectedRouteType)?.distance 
-    : (routes?.[0]?.distance || deliveryEstimate?.distanceKm || liveDistanceKm || 0));
-
-  const totalFreight = parseFloat(manualFreightRate) || 0;
-  const currentFuelPrice = parseFloat(fuelPrice) || 0;
-  const currentMileage = parseFloat(mileage) || 0;
-  const directExpenses = (parseFloat(driverExpense) || 0) + (parseFloat(foodExpense) || 0) + (parseFloat(parkingExpense) || 0) + (parseFloat(otherExpense) || 0);
-
-  // Additional Charges & Taxes (Hamali, Bilty, GST)
-  const numBilty = parseFloat(biltyCharge) || 0;
-  const numHamali = parseFloat(loadingCharge) || 0;
-  const numGstPct = parseFloat(gstPercent) || 0;
-  const gstAmount = totalFreight > 0 ? (totalFreight * numGstPct) / 100 : 0;
-
-  const estFuelLiters = (effectiveDistance > 0 && currentMileage > 0) ? (effectiveDistance / currentMileage) : 0;
-  const estFuelCost = estFuelLiters * currentFuelPrice;
-  const estToll = effectiveDistance > 0 ? Math.max(120, Math.floor(effectiveDistance / 100) * 120) : 0;
-  
-  // Total Trip Operational Cost (Fuel + Toll + Driver/Food/Parking/Other + Hamali + Bilty)
-  const totalTripCost = Math.round(estFuelCost + estToll + directExpenses + numHamali + numBilty);
-  
-  // All-over Kat-peet Net In-hand Profit (Freight - Total Cost - GST)
-  const netTripProfit = totalFreight > 0 ? Math.round(totalFreight - totalTripCost - gstAmount) : 0;
-  const profitMarginPercent = totalFreight > 0 ? ((netTripProfit / totalFreight) * 100).toFixed(1) : '0.0';
-
-  const earningPerKm = effectiveDistance > 0 ? (totalFreight / effectiveDistance).toFixed(2) : '0.00';
-  const costPerKm = effectiveDistance > 0 ? (totalTripCost / effectiveDistance).toFixed(2) : '0.00';
-  const fuelCostPerKm = currentMileage > 0 ? (currentFuelPrice / currentMileage).toFixed(2) : '0.00';
-  const profitPerKm = effectiveDistance > 0 ? (netTripProfit / effectiveDistance).toFixed(2) : '0.00';
-
   return (
     <div className="new-trip-container">
       {validationError && (

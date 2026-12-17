@@ -95,30 +95,25 @@ const Drivers = () => {
           <h2>Driver Management</h2>
           <p>Manage your fleet drivers and staff</p>
         </div>
-        <button className="primary-btn" onClick={() => navigate('/drivers/create')}>
-          <MdAdd size={20} />
-          Add Driver
-        </button>
-      </div>
-
-      <div className="filter-section panel">
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px' }}>
-          <input 
-            type="text" 
-            placeholder="Search by name or mobile..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Search by name or mobile..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '240px' }}
+            />
+            <button className="search-btn">
+              <MdSearch size={20} />
+              Search
+            </button>
+          </div>
+          <button className="primary-btn" onClick={() => navigate('/drivers/create')}>
+            <MdAdd size={20} />
+            Add Driver
+          </button>
         </div>
-
-        <button className="search-btn">
-          <MdSearch size={20} />
-          Search
-        </button>
-        
-        <button className="reset-btn" onClick={() => setSearchTerm('')}>
-          Reset
-        </button>
       </div>
 
       <div className="table-container panel">

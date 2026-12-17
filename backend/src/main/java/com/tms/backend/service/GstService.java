@@ -26,7 +26,8 @@ public class GstService {
     }
 
     public List<GstInvoice> getAllInvoices() {
-        List<GstInvoice> resultList = new ArrayList<>(repository.findAll());
+        Long tid = com.tms.backend.config.TenantContext.getCurrentTenant();
+        List<GstInvoice> resultList = new ArrayList<>(tid != null ? repository.findByTenantId(tid) : repository.findAll());
         
         try {
             List<Invoice> billingInvoices = invoiceRepository.findAll();
@@ -89,13 +90,21 @@ public class GstService {
             invoice.setTotal(invoice.getAmount() + invoice.getGstAmount());
         }
         
+        Long tid = com.tms.backend.config.TenantContext.getCurrentTenant();
+        if (tid != null && invoice.getTenantId() == null) {
+            invoice.setTenantId(tid);
+        }
         return repository.save(invoice);
     }
 
     public GstInvoice updateStatus(Long id, String status) {
         return repository.findById(id).map(invoice -> {
             invoice.setStatus(status);
-            return repository.save(invoice);
+            Long tid = com.tms.backend.config.TenantContext.getCurrentTenant();
+        if (tid != null && invoice.getTenantId() == null) {
+            invoice.setTenantId(tid);
+        }
+        return repository.save(invoice);
         }).orElse(null);
     }
 

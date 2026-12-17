@@ -98,45 +98,36 @@ const LRList = () => {
           <h2>Lorry Receipts (LR)</h2>
           <p>Manage and print Bilty/LR records</p>
         </div>
-        <button className="primary-btn" onClick={() => navigate('/lr/create')}>
-          <MdAdd size={20} />
-          Create New LR
-        </button>
-      </div>
-
-      <div className="filter-section panel">
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px' }}>
-          <input 
-            type="text" 
-            placeholder="Search LR #, Consignor, Consignee..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Search LR #, Consignor, Consignee..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '230px' }}
+            />
+            <button className="search-btn">
+              <MdSearch size={20} />
+              Search
+            </button>
+          </div>
+          <select 
+            className="filter-select"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="All Status">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button className="primary-btn" onClick={() => navigate('/lr/create')}>
+            <MdAdd size={20} />
+            Create New LR
+          </button>
         </div>
-
-        <select 
-          className="filter-select"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="All Status">All Status</option>
-          <option value="Pending">Pending</option>
-          <option value="In Transit">In Transit</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-
-        <button className="search-btn">
-          <MdSearch size={20} />
-          Search
-        </button>
-        
-        <button className="reset-btn" onClick={() => {
-          setSearchTerm('');
-          setStatusFilter('All Status');
-        }}>
-          Reset
-        </button>
       </div>
 
       <div className="table-container panel">

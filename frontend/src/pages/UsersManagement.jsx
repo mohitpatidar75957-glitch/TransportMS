@@ -17,6 +17,19 @@ const UsersManagement = () => {
   const { userRole } = useAuth();
   const { showConfirm, showAlert } = useModal();
   const [users, setUsers] = useState([]);
+  const [tenantsMap, setTenantsMap] = useState({});
+
+  useEffect(() => {
+    fetch('/api/v1/saas/tenants')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        if (!Array.isArray(list)) return;
+        const map = {};
+        list.forEach((t) => { map[t.id] = { companyName: t.companyName, ownerPhone: t.ownerPhone, createdAt: t.createdAt }; });
+        setTenantsMap(map);
+      })
+      .catch(() => {});
+  }, []);
   const [roleFilter, setRoleFilter] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editUserId, setEditUserId] = useState(null);
@@ -279,11 +292,11 @@ const UsersManagement = () => {
                 <td><strong>#{u.id}</strong></td>
                 <td><span style={{ fontWeight: 600 }}>{u.name}</span></td>
                 <td>{u.email}</td>
-                <td>{u.phone || 'N/A'}</td>
-                <td>{u.joinDate || 'N/A'}</td>
+                <td>{u.phone || tenantsMap[u.tenantId]?.ownerPhone || 'N/A'}</td>
+                <td>{u.joinDate || (tenantsMap[u.tenantId]?.createdAt ? String(tenantsMap[u.tenantId].createdAt).slice(0, 10) : 'N/A')}</td>
                 <td>
-                  {u.companyName ? (
-                    <span className="company-tag">{u.companyName}</span>
+                  {(u.companyName || tenantsMap[u.tenantId]?.companyName) ? (
+                    <span className="company-tag">{u.companyName || tenantsMap[u.tenantId]?.companyName}</span>
                   ) : u.role === 'CUSTOMER' ? (
                     <span className="company-tag">{u.name || '-'}</span>
                   ) : (

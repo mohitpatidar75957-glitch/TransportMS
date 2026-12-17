@@ -85,33 +85,32 @@ const Staff = () => {
           <h2>Staff & Labor Management</h2>
           <p>Manage your office staff and labor force</p>
         </div>
-        <button className="primary-btn" onClick={() => navigate('/staff/create')}>
-          <MdAdd size={20} />
-          Add Employee
-        </button>
-      </div>
-
-      <div className="filter-section panel">
-        <div className="search-box" style={{ flex: 1, maxWidth: '400px' }}>
-          <input
-            type="text"
-            placeholder="Search name, mobile..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input
+              type="text"
+              placeholder="Search name, mobile..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              style={{ width: '230px' }}
+            />
+            <button className="search-btn"><MdSearch size={20} /> Search</button>
+          </div>
+          <select
+            className="filter-select"
+            value={selectedRole}
+            onChange={e => setSelectedRole(e.target.value)}
+          >
+            <option>All Roles</option>
+            <option>Labor</option>
+            <option>Office Staff</option>
+            <option>Other</option>
+          </select>
+          <button className="primary-btn" onClick={() => navigate('/staff/create')}>
+            <MdAdd size={20} />
+            Add Employee
+          </button>
         </div>
-        <select
-          className="filter-select"
-          value={selectedRole}
-          onChange={e => setSelectedRole(e.target.value)}
-        >
-          <option>All Roles</option>
-          <option>Labor</option>
-          <option>Office Staff</option>
-          <option>Other</option>
-        </select>
-        <button className="search-btn"><MdSearch size={20} /> Search</button>
-        <button className="reset-btn" onClick={handleReset}>Reset</button>
       </div>
 
       <div className="table-container panel">

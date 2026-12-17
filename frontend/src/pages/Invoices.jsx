@@ -584,6 +584,19 @@ const Invoices = () => {
           <p>Manage customer billing and payments</p>
         </div>
         <div className="header-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <input 
+              type="text" 
+              placeholder="Search Invoice #, Customer..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ width: '220px' }}
+            />
+            <button className="search-btn">
+              <MdSearch size={20} />
+              Search
+            </button>
+          </div>
           {roleKey !== 'CUSTOMER' && (
             <>
               <button 
@@ -626,23 +639,8 @@ const Invoices = () => {
         </div>
       </div>
 
-      <div className="filter-section panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flex: 1, maxWidth: '500px' }}>
-          <div className="search-box" style={{ flex: 1 }}>
-            <input 
-              type="text" 
-              placeholder="Search Invoice #, Customer..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-          <button className="search-btn">
-            <MdSearch size={20} />
-            Search
-          </button>
-        </div>
-
-        {selectedInvoiceIds.length > 0 && (
+      {selectedInvoiceIds.length > 0 && (
+        <div className="filter-section panel" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '13px', color: '#27ae60', fontWeight: 600 }}>
               ✓ {selectedInvoiceIds.length} invoice(s) selected
@@ -660,8 +658,8 @@ const Invoices = () => {
               Clear
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="table-container panel">
         <table className="data-table">

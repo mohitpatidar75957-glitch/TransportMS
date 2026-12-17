@@ -151,31 +151,39 @@ const Trips = () => {
             <h2>{roleKey === 'CUSTOMER' ? 'My Shipments & Trips' : 'Freight Trips'}</h2>
             <p>{roleKey === 'CUSTOMER' ? 'Track your active and completed freight consignments' : 'Manage all your ongoing and completed trips'}</p>
           </div>
-          {roleKey !== 'CUSTOMER' && (
-            <button className="primary-btn" onClick={() => navigate('/trips/create')}>
-              <MdAdd size={20} /> Create Trip
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="search-box" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <input 
+                type="text" 
+                placeholder="Search by Trip #, Customer or Route..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                style={{ width: '240px' }}
+              />
+              <button className="search-btn"><MdSearch size={20} /> Search</button>
+            </div>
+            {roleKey !== 'CUSTOMER' && (
+              <button className="primary-btn" onClick={() => navigate('/trips/create')}>
+                <MdAdd size={20} /> Create Trip
+              </button>
+            )}
+          </div>
         </div>
       )}
 
-      <div className={`filter-section panel ${isDriver ? 'mobile-filter' : ''}`} style={isDriver ? { padding: '15px', background: '#1a1a24', border: 'none' } : {}}>
-        <div className="search-box" style={{ flex: 1, maxWidth: isDriver ? '100%' : '400px' }}>
-          <input 
-            type="text" 
-            placeholder={isDriver ? txt.search : "Search by Trip #, Customer or Route..."}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={isDriver ? { background: 'rgba(255,255,255,0.05)', color: 'white', border: '1px solid rgba(255,255,255,0.1)' } : {}}
-          />
+      {isDriver && (
+        <div className="filter-section panel mobile-filter" style={{ padding: '15px', background: '#1a1a24', border: 'none' }}>
+          <div className="search-box" style={{ flex: 1, maxWidth: '100%' }}>
+            <input 
+              type="text" 
+              placeholder={txt.search}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ background: 'rgba(255,255,255,0.05)', color: 'white', border: '1px solid rgba(255,255,255,0.1)' }}
+            />
+          </div>
         </div>
-        {!isDriver && (
-          <>
-            <button className="search-btn"><MdSearch size={20} /> Search</button>
-            <button className="reset-btn" onClick={() => setSearchTerm('')}>Reset</button>
-          </>
-        )}
-      </div>
+      )}
 
       {isDriver ? (
         <div className="mobile-trips-list" style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '15px' }}>
