@@ -153,7 +153,7 @@ const SaasAdminLayout = () => {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', width: '100%', maxWidth: '100vw', overflowX: 'hidden', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ display: 'flex', height: '100vh', width: '100%', maxWidth: '100vw', overflow: 'hidden', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, sans-serif' }}>
       <style>{`
         .saas-mobile-menu-btn { display: none; }
         .saas-sidebar-backdrop { display: none; }
@@ -271,7 +271,7 @@ const SaasAdminLayout = () => {
       </aside>
 
       {/* Main Content Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, height: '100vh', overflowY: 'auto' }}>
         {/* Top Header */}
         <header style={{
           height: '64px',

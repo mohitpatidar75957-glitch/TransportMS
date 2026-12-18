@@ -1,12 +1,48 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import './MainLayout.css';
 
+const PATH_TO_MODULE = {
+  '/': 'DASHBOARD',
+  '/new-trip': 'NEW_TRIP',
+  '/driver-portal': 'DRIVER_APP',
+  '/orders': 'ORDERS',
+  '/vehicles': 'FLEET',
+  '/drivers': 'DRIVERS',
+  '/trips': 'TRIPS',
+  '/lr': 'LR_BILTY',
+  '/tracking': 'TRACKING',
+  '/fastag': 'FASTAG',
+  '/whatsapp': 'WHATSAPP',
+  '/billing': 'FINANCE',
+  '/expenses': 'EXPENSES',
+  '/profit-loss': 'PROFIT_LOSS',
+  '/gst': 'GST',
+  '/loans': 'LOANS',
+  '/cash-bank': 'CASH_BANK',
+  '/fuel': 'FUEL',
+  '/vendors': 'VENDORS',
+  '/inventory': 'INVENTORY',
+  '/attendance': 'ATTENDANCE',
+  '/payroll': 'PAYROLL',
+  '/staff': 'STAFF',
+  '/documents': 'DOCUMENTS',
+  '/reports': 'ANALYTICS',
+  '/contact-messages': 'CONTACT_INQUIRIES',
+  '/users': 'USERS',
+  '/access-control': 'ACCESS_CONTROL',
+  '/audit-logs': 'AUDIT_LOGS',
+  '/settings': 'API',
+  '/appearance': 'APPEARANCE',
+};
+
 const MainLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [planWarning, setPlanWarning] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const checkTenantStatus = () => {
@@ -28,6 +64,17 @@ const MainLayout = () => {
               window.location.href = '/login';
               return;
             }
+            if (!isSuperAdmin && typeof myTenant.enabledModules === 'string') {
+              const allowed = new Set(myTenant.enabledModules.split(',').map(s => s.trim()).filter(Boolean));
+              const currentMod = PATH_TO_MODULE[location.pathname];
+              if (currentMod && !allowed.has(currentMod)) {
+                const firstAllowedPath = Object.keys(PATH_TO_MODULE).find(p => allowed.has(PATH_TO_MODULE[p]));
+                if (firstAllowedPath && firstAllowedPath !== location.pathname) {
+                  navigate(firstAllowedPath, { replace: true });
+                  return;
+                }
+              }
+            }
             if (myTenant.expiryDate) {
               const daysLeft = Math.ceil((new Date(myTenant.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
               if (daysLeft <= 7) {
@@ -41,9 +88,9 @@ const MainLayout = () => {
       }
     };
     checkTenantStatus();
-    const interval = setInterval(checkTenantStatus, 15000);
+    const interval = setInterval(checkTenantStatus, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [location.pathname]);
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);

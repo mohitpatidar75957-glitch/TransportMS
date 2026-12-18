@@ -147,7 +147,10 @@ const Dashboard = () => {
     fetch('/api/notifications/centralized')
       .then(res => res.json())
       .then(data => {
-        const aList = Array.isArray(data?.alerts) ? data.alerts : (Array.isArray(data) ? data : []);
+        const u = (() => { try { return JSON.parse(localStorage.getItem('userData') || '{}'); } catch { return {}; } })();
+        const isNewTenant = u.tenantId && Number(u.tenantId) !== 1;
+        const rawList = Array.isArray(data?.alerts) ? data.alerts : (Array.isArray(data) ? data : []);
+        const aList = isNewTenant ? (data?.documentAlerts || []) : rawList;
         setAlerts(aList);
         localStorage.setItem('cached_alerts', JSON.stringify(aList));
       })

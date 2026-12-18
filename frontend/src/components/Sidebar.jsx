@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
   MdDashboard, MdLocalShipping, MdPeople, MdDirectionsCar, 
@@ -12,8 +12,73 @@ import { FaWhatsapp } from 'react-icons/fa';
 import './Sidebar.css';
 import { useAuth } from '../context/AuthContext';
 
+const PATH_TO_MODULE = {
+  '/': 'DASHBOARD',
+  '/new-trip': 'NEW_TRIP',
+  '/driver-portal': 'DRIVER_APP',
+  '/orders': 'ORDERS',
+  '/vehicles': 'FLEET',
+  '/drivers': 'DRIVERS',
+  '/trips': 'TRIPS',
+  '/lr': 'LR_BILTY',
+  '/tracking': 'TRACKING',
+  '/fastag': 'FASTAG',
+  '/whatsapp': 'WHATSAPP',
+  '/billing': 'FINANCE',
+  '/expenses': 'EXPENSES',
+  '/profit-loss': 'PROFIT_LOSS',
+  '/gst': 'GST',
+  '/loans': 'LOANS',
+  '/cash-bank': 'CASH_BANK',
+  '/fuel': 'FUEL',
+  '/vendors': 'VENDORS',
+  '/inventory': 'INVENTORY',
+  '/attendance': 'ATTENDANCE',
+  '/payroll': 'PAYROLL',
+  '/staff': 'STAFF',
+  '/documents': 'DOCUMENTS',
+  '/reports': 'ANALYTICS',
+  '/contact-messages': 'CONTACT_INQUIRIES',
+  '/users': 'USERS',
+  '/access-control': 'ACCESS_CONTROL',
+  '/audit-logs': 'AUDIT_LOGS',
+  '/settings': 'API',
+  '/appearance': 'APPEARANCE',
+};
+
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const { userRole, isPathAllowed, appBranding } = useAuth();
+  const [tenantModules, setTenantModules] = useState(null);
+
+  useEffect(() => {
+    const syncModules = () => {
+      try {
+        const u = JSON.parse(localStorage.getItem('userData') || '{}');
+        if (!u.tenantId || String(u.role || '').toUpperCase() === 'SUPER_ADMIN') return;
+        fetch('/api/v1/saas/tenants')
+          .then(r => (r.ok ? r.json() : []))
+          .then(list => {
+            if (!Array.isArray(list)) return;
+            const t = list.find(x => Number(x.id) === Number(u.tenantId));
+            if (t && typeof t.enabledModules === 'string') {
+              setTenantModules(new Set(t.enabledModules.split(',').map(s => s.trim()).filter(Boolean)));
+            }
+          })
+          .catch(() => {});
+      } catch { /* ignore */ }
+    };
+    syncModules();
+    const interval = setInterval(syncModules, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const canAccessPath = (path) => {
+    if (!isPathAllowed(path)) return false;
+    if (tenantModules && PATH_TO_MODULE[path]) {
+      return tenantModules.has(PATH_TO_MODULE[path]);
+    }
+    return true;
+  };
 
   const handleLinkClick = () => {
     if (isOpen) {
@@ -120,14 +185,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         </div>
       
       <div className="sidebar-menu">
-        {isPathAllowed('/') && (
+        {canAccessPath('/') && (
           <NavLink to="/" className={({ isActive }) => isActive ? "menu-item active dashboard-item" : "menu-item dashboard-item"} onClick={handleLinkClick}>
             <span className="icon"><MdDashboard /></span>
             <span className="title">Dashboard</span>
           </NavLink>
         )}
 
-        {isPathAllowed('/new-trip') && (
+        {canAccessPath('/new-trip') && (
           <NavLink to="/new-trip" className={({ isActive }) => isActive ? "menu-item active" : "menu-item"} onClick={handleLinkClick}>
             <span className="icon"><MdAddRoad /></span>
             <span className="title">New Trip</span>
@@ -136,7 +201,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
         {menuItems.slice(2).map((section, index) => {
           // Filter items allowed for this role
-          const filteredItems = section.items.filter(item => isPathAllowed(item.path));
+          const filteredItems = section.items.filter(item => canAccessPath(item.path));
           if (filteredItems.length === 0) return null;
 
           return (

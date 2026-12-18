@@ -165,20 +165,34 @@ const SaasPlans = () => {
             <div
               key={p.id}
               style={{
-                border: '1px solid var(--border-color)',
-                borderTop: p.code === 'OPERATIONS' ? '3px solid #2563eb' : '3px solid #cbd5e1',
-                borderRadius: '10px',
-                padding: '20px',
-                background: '#fff',
+                border: p.code === 'OPERATIONS' ? '1.5px solid #2563eb' : '1px solid #e2e8f0',
+                borderTop: p.code === 'OPERATIONS' ? '4px solid #2563eb' : '4px solid #94a3b8',
+                borderRadius: '14px',
+                padding: '22px',
+                background: p.code === 'OPERATIONS' ? 'linear-gradient(180deg, #f8fbff 0%, #ffffff 35%)' : '#ffffff',
+                boxShadow: p.code === 'OPERATIONS' ? '0 10px 25px rgba(37, 99, 235, 0.08)' : '0 4px 14px rgba(15, 23, 42, 0.04)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase' }}>
-                    {p.code}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{
+                      fontSize: '11px', fontWeight: 700, color: '#1d4ed8', textTransform: 'uppercase',
+                      background: '#dbeafe', padding: '3px 9px', borderRadius: '999px', letterSpacing: '0.04em'
+                    }}>
+                      {p.code}
+                    </span>
+                    {p.code === 'OPERATIONS' && (
+                      <span style={{
+                        fontSize: '10px', fontWeight: 700, color: '#fff', background: '#2563eb',
+                        padding: '3px 8px', borderRadius: '999px', letterSpacing: '0.04em'
+                      }}>
+                        POPULAR
+                      </span>
+                    )}
                   </div>
                   <div style={{ display: 'flex', gap: '6px' }}>
                     <button

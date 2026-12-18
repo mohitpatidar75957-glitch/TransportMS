@@ -29,9 +29,13 @@ const Header = ({ toggleSidebar }) => {
       .then(res => res.json())
       .then(data => {
         if (data && typeof data.totalAlerts === 'number') {
-          setAlertCount(data.totalAlerts);
-          setSysAlerts(data.systemAlerts || []);
-          setDocAlerts(data.documentAlerts || []);
+          const u = (() => { try { return JSON.parse(localStorage.getItem('userData') || '{}'); } catch { return {}; } })();
+          const isNewTenant = u.tenantId && Number(u.tenantId) !== 1;
+          const docs = data.documentAlerts || [];
+          const sys = isNewTenant ? [] : (data.systemAlerts || []);
+          setAlertCount(isNewTenant ? docs.length : data.totalAlerts);
+          setSysAlerts(sys);
+          setDocAlerts(docs);
         } else {
           setAlertCount(0);
         }
@@ -453,10 +457,10 @@ const Header = ({ toggleSidebar }) => {
         <div className="user-profile-container" ref={dropdownRef}>
           <div className="user-profile" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
             <div className="avatar" style={{ background: userRole.badgeColor, color: 'white', fontWeight: 600, fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ marginTop: '2px' }}>{(currentUser?.name || userRole.name || 'U').charAt(0).toUpperCase()}</div>
+              <div style={{ marginTop: '2px' }}>{(() => { try { const u = JSON.parse(localStorage.getItem('userData') || '{}'); return (u.name || currentUser?.name || userRole.name || 'U').charAt(0).toUpperCase(); } catch { return (currentUser?.name || userRole.name || 'U').charAt(0).toUpperCase(); } })()}</div>
             </div>
             <div className="user-info">
-              <span className="user-name">{currentUser?.name || userRole.name}</span>
+              <span className="user-name">{(() => { try { return JSON.parse(localStorage.getItem('userData') || '{}').name || currentUser?.name || userRole.name; } catch { return currentUser?.name || userRole.name; } })()}</span>
               <span className="user-role" style={{ color: userRole.badgeColor, fontWeight: 600 }}>{userRole.label}</span>
             </div>
             <MdArrowDropDown className="dropdown-icon" />
@@ -465,8 +469,8 @@ const Header = ({ toggleSidebar }) => {
           {isDropdownOpen && (
             <div className="profile-dropdown">
               <div className="dropdown-header">
-                <div className="dropdown-name">{currentUser?.name || userRole.name}</div>
-                <div className="dropdown-email">{currentUser?.email || userRole.email}</div>
+                <div className="dropdown-name">{(() => { try { return JSON.parse(localStorage.getItem('userData') || '{}').name || currentUser?.name || userRole.name; } catch { return currentUser?.name || userRole.name; } })()}</div>
+                <div className="dropdown-email">{(() => { try { return JSON.parse(localStorage.getItem('userData') || '{}').email || currentUser?.email || userRole.email; } catch { return currentUser?.email || userRole.email; } })()}</div>
               </div>
               <div className="dropdown-divider"></div>
               <Link to="/profile" className="dropdown-item" onClick={() => setIsDropdownOpen(false)}>
