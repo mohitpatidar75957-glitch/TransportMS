@@ -936,6 +936,10 @@ html:has(body[style*="--bg-primary: #ffffff"]):not(:has(.landing-wrapper)) {
     padding: 12px !important;
   }
 
+  .dashboard-grid {
+    grid-template-columns: 1fr !important;
+  }
+
   .dashboard-grid,
   .dashboard-grid > *,
   .card,
