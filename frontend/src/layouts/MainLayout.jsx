@@ -64,7 +64,7 @@ const MainLayout = () => {
               window.location.href = '/login';
               return;
             }
-            if (!isSuperAdmin && typeof myTenant.enabledModules === 'string') {
+            if (typeof myTenant.enabledModules === 'string') {
               const allowed = new Set(myTenant.enabledModules.split(',').map(s => s.trim()).filter(Boolean));
               const currentMod = PATH_TO_MODULE[location.pathname];
               if (currentMod && !allowed.has(currentMod)) {

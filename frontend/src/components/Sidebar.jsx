@@ -54,7 +54,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     const syncModules = () => {
       try {
         const u = JSON.parse(localStorage.getItem('userData') || '{}');
-        if (!u.tenantId || String(u.role || '').toUpperCase() === 'SUPER_ADMIN') return;
+        if (!u.tenantId) return;
         fetch('/api/v1/saas/tenants')
           .then(r => (r.ok ? r.json() : []))
           .then(list => {
