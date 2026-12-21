@@ -125,9 +125,9 @@ public class DatabaseUpdater {
 
         try {
             User admin = userRepository.findFirstByEmail("superadmin@tms.com").orElse(new User());
-            admin.setName("Super Admin");
+            if (admin.getName() == null || admin.getName().isEmpty()) admin.setName("Super Admin");
             admin.setEmail("superadmin@tms.com");
-            admin.setPassword(passwordEncoder.encode("CoderVu"));
+            if (admin.getPassword() == null || admin.getPassword().isEmpty()) admin.setPassword(passwordEncoder.encode("CoderVu"));
             admin.setRole("SUPER_ADMIN");
             if (admin.getPhone() == null || admin.getPhone().equals("9040065140")) admin.setPhone("7803962479");
             if (admin.getJoinDate() == null) admin.setJoinDate(LocalDate.now());
