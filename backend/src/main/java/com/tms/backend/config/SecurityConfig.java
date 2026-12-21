@@ -32,6 +32,7 @@ public class SecurityConfig {
             .cors(org.springframework.security.config.Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll() // Allow login/register
                 .requestMatchers("/api/users", "/api/users/**").permitAll() // Allow users API
                 .requestMatchers("/api/v1/compliance/**").permitAll() // Allow Compliance Tally & E-Way JSON downloads
