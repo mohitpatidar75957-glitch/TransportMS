@@ -102,7 +102,10 @@ public class SaasAdminController {
                 return ResponseEntity.badRequest().body(Map.of("message", "Company Name and Owner Email are required."));
             }
             if (companyCode.isEmpty()) {
-                companyCode = "CMP-" + System.currentTimeMillis() % 100000;
+                long nextNum = tenantRepository.count() + 1;
+                do {
+                    companyCode = String.format("CMP-%05d", nextNum++);
+                } while (tenantRepository.findByCompanyCode(companyCode).isPresent());
             }
             if (tenantRepository.existsByCompanyCode(companyCode)) {
                 return ResponseEntity.badRequest().body(Map.of("message", "Company Code already exists."));
