@@ -55,8 +55,8 @@ const SaasOnboard = () => {
     setFormData((prev) => ({
       ...prev,
       planId,
-      maxVehicles: selected ? String(selected.maxVehicles) : prev.maxVehicles,
-      maxUsers: selected ? String(selected.maxUsers) : prev.maxUsers,
+      maxVehicles: selected ? (selected.maxVehicles === -1 ? '' : String(selected.maxVehicles)) : prev.maxVehicles,
+      maxUsers: selected ? (selected.maxUsers === -1 ? '' : String(selected.maxUsers)) : prev.maxUsers,
     }));
   };
 
@@ -217,25 +217,6 @@ const SaasOnboard = () => {
                 <option value="ANNUAL">Annual — 20% off</option>
               </select>
             </div>
-            {(() => {
-              const selectedPlan = plans.find((p) => String(p.id) === String(formData.planId));
-              if (selectedPlan && (selectedPlan.code === 'ENTERPRISE' || Number(selectedPlan.monthlyPrice) === 0)) {
-                return (
-                  <div>
-                    <label style={labelStyle}>Custom Price (₹)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="Enter custom price"
-                      value={formData.customPrice || ''}
-                      onChange={(e) => setFormData({ ...formData, customPrice: e.target.value })}
-                      style={inputStyle}
-                    />
-                  </div>
-                );
-              }
-              return null;
-            })()}
 
             <div>
               <label style={labelStyle}>Max Vehicles</label>
