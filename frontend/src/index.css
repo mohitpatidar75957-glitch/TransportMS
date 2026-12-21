@@ -925,24 +925,36 @@ html:has(body[style*="--bg-primary: #ffffff"]):not(:has(.landing-wrapper)) {
 /* Mobile Responsiveness Fixes */
 @media (max-width: 768px) {
   html, body, #root, .main-content, .page-content {
+    width: 100% !important;
     max-width: 100vw !important;
+    margin-left: 0 !important;
     overflow-x: hidden !important;
     box-sizing: border-box !important;
+  }
+
+  .page-content {
+    padding: 12px !important;
   }
 
   .dashboard-grid,
   .dashboard-grid > *,
   .card,
   .stat-card {
+    width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
 
   .card {
-    padding: 14px !important;
+    padding: 12px !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .card > div {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   table {
