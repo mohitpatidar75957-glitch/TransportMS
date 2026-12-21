@@ -281,7 +281,7 @@
 
 .registrations-table {
   width: 100%;
-  min-width: 600px;
+  min-width: 0;
   border-collapse: collapse;
   text-align: left;
 }
