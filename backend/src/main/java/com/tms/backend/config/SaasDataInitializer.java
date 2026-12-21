@@ -71,22 +71,6 @@ public class SaasDataInitializer implements CommandLineRunner {
             enterprisePlan = planRepository.findByCode("ENTERPRISE").orElse(null);
         }
 
-        if (tenantRepository.findByCompanyCode("CODERVU-INFOTECH").isEmpty()) {
-            Tenant superAdminTenant = new Tenant();
-            superAdminTenant.setCompanyName("Codervu infotech");
-            superAdminTenant.setCompanyCode("CODERVU-INFOTECH");
-            superAdminTenant.setOwnerName("Super Admin");
-            superAdminTenant.setOwnerEmail("superadmin@tms.com");
-            superAdminTenant.setOwnerPhone("07803962479");
-            superAdminTenant.setPlanId(enterprisePlan != null ? enterprisePlan.getId() : null);
-            superAdminTenant.setStatus("ACTIVE");
-            superAdminTenant.setMaxVehicles(100);
-            superAdminTenant.setMaxUsers(50);
-            superAdminTenant.setEnabledModules("FLEET,TRIPS,TRACKING,DOCUMENTS,FINANCE,ANALYTICS,FASTAG,WHATSAPP,GST,API");
-            superAdminTenant.setExpiryDate(LocalDateTime.now().plusMonths(1));
-            tenantRepository.save(superAdminTenant);
-        }
-
         if (tenantRepository.count() == 0) {
             Tenant defaultTenant = new Tenant();
             defaultTenant.setCompanyName("CoderVu Logistics");
