@@ -420,6 +420,8 @@ const Dashboard = () => {
                     borderLeft: `4px solid ${alert.type === 'danger' ? '#ff4757' : '#ffa502'}`, 
                     backgroundColor: 'rgba(255,255,255,0.03)',
                     display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '8px',
                     justifyContent: 'space-between',
                     alignItems: 'center'
                   }}>
