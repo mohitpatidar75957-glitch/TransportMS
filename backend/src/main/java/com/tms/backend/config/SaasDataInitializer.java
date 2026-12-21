@@ -86,6 +86,10 @@ public class SaasDataInitializer implements CommandLineRunner {
             defaultTenant.setExpiryDate(LocalDateTime.now().plusMonths(1));
             tenantRepository.save(defaultTenant);
         } else {
+            tenantRepository.findByCompanyCode("CODERVU-INFOTECH").ifPresent(t -> {
+                t.setCompanyCode("CMP-00001");
+                tenantRepository.save(t);
+            });
             tenantRepository.findByCompanyCode("CODERVU-001").ifPresent(t -> {
                 boolean changed = false;
                 if ("CoderVu Logistics (Default)".equals(t.getCompanyName())) {
