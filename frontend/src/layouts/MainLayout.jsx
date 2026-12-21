@@ -50,12 +50,15 @@ const MainLayout = () => {
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         const tenantId = userData.tenantId;
         const isSuperAdmin = String(userData.role || '').toUpperCase() === 'SUPER_ADMIN';
-        if (!tenantId) return;
+        if (!tenantId && !userData.email) return;
         fetch('/api/v1/saas/tenants')
           .then((r) => (r.ok ? r.json() : []))
           .then((list) => {
             if (!Array.isArray(list)) return;
-            const myTenant = list.find((t) => Number(t.id) === Number(tenantId));
+            const myTenant = list.find((t) =>
+              (tenantId && Number(t.id) === Number(tenantId)) ||
+              (userData.email && t.ownerEmail && t.ownerEmail.toLowerCase() === userData.email.toLowerCase())
+            );
             if (!myTenant) return;
             if (!isSuperAdmin && String(myTenant.status || '').toUpperCase() === 'SUSPENDED') {
               localStorage.removeItem('isAuthenticated');

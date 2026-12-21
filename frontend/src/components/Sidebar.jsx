@@ -54,12 +54,15 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     const syncModules = () => {
       try {
         const u = JSON.parse(localStorage.getItem('userData') || '{}');
-        if (!u.tenantId) return;
+        if (!u.tenantId && !u.email) return;
         fetch('/api/v1/saas/tenants')
           .then(r => (r.ok ? r.json() : []))
           .then(list => {
             if (!Array.isArray(list)) return;
-            const t = list.find(x => Number(x.id) === Number(u.tenantId));
+            const t = list.find(x =>
+              (u.tenantId && Number(x.id) === Number(u.tenantId)) ||
+              (u.email && x.ownerEmail && x.ownerEmail.toLowerCase() === u.email.toLowerCase())
+            );
             if (t && typeof t.enabledModules === 'string') {
               setTenantModules(new Set(t.enabledModules.split(',').map(s => s.trim()).filter(Boolean)));
             }
