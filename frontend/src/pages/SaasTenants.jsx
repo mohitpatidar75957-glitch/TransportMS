@@ -399,6 +399,22 @@ const SaasTenants = ({ filterStatus = null }) => {
                     </option>
                   ))}
                 </select>
+                {(() => {
+                  const selectedPlan = plans.find((p) => String(p.id) === String(formData.planId));
+                  if (selectedPlan && (selectedPlan.code === 'ENTERPRISE' || Number(selectedPlan.monthlyPrice) === 0)) {
+                    return (
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="Custom Price (₹)"
+                        value={formData.customPrice || ''}
+                        onChange={(e) => setFormData({ ...formData, customPrice: e.target.value })}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
+                      />
+                    );
+                  }
+                  return null;
+                })()}
                 <select
                   value={formData.status === 'ACTIVE' ? (formData.billingCycle === 'ANNUAL' ? 'ACTIVE_ANNUAL' : 'ACTIVE_MONTHLY') : 'TRIAL'}
                   onChange={(e) => {
