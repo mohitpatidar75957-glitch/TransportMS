@@ -944,20 +944,23 @@ html:has(body[style*="--bg-primary: #ffffff"]):not(:has(.landing-wrapper)) {
   .dashboard-grid,
   .dashboard-grid > *,
   .card,
-  .stat-card {
+  .stat-card,
+  .panel {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
 
-  .card {
+  .card,
+  .panel {
     padding: 12px !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
   }
 
-  .card > div {
+  .card > div,
+  .panel > div {
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
